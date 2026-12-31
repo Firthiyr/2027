@@ -1,0 +1,2321 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1D17">
+  <title>ОНОВЛЕННЯ // 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #0B1D17;
+      --bg-bottom: #071410;
+      --card-bg: rgba(18, 43, 34, 0.90);
+      --card-surface: #0A1914;
+      --ruby: #C9333C;
+      --ruby-hover: #DF444E;
+      --ruby-shadow: #8F1D24;
+      --pine-btn: #16362A;
+      --pine-btn-hover: #1E4637;
+      --pine-btn-shadow: #091913;
+      --gold: #F3C452;
+      --gold-soft: #FAD97F;
+      --gold-dim: rgba(243, 196, 82, 0.35);
+      --text-main: #FAF1E2;
+      --text-muted: #A7C0B5;
+      --emerald: #4ADE80;
+      --font-pixel: 'Press Start 2P', monospace;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --font-body: 'JetBrains Mono', system-ui, -apple-system, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      background:
+        radial-gradient(ellipse 90% 55% at 50% 0%, rgba(243, 196, 82, 0.08) 0%, transparent 65%),
+        radial-gradient(ellipse 70% 50% at 50% 100%, rgba(201, 51, 60, 0.08) 0%, transparent 70%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background-attachment: fixed;
+    }
+
+    /* Fixed canvas layers */
+    #bg-canvas,
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: block;
+    }
+
+    #bg-canvas {
+      z-index: 0;
+    }
+
+    #fx-canvas {
+      z-index: 35;
+    }
+
+    #flash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(250, 241, 226, 0.72) 0%, rgba(243, 196, 82, 0.38) 42%, transparent 76%);
+      transition: opacity 0.14s ease-out;
+    }
+
+    #flash-overlay.is-flashing {
+      opacity: 1;
+    }
+
+    /* Page layout */
+    .page-shell {
+      position: relative;
+      z-index: 10;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+    }
+
+    /* Main card */
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2px solid var(--gold);
+      border-radius: 6px;
+      padding: 14px;
+      box-shadow:
+        0 0 0 3px #071410,
+        0 0 0 5px rgba(243, 196, 82, 0.28),
+        0 18px 46px rgba(0, 0, 0, 0.58),
+        0 0 38px rgba(243, 196, 82, 0.11),
+        inset 0 1px 0 rgba(250, 241, 226, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 420px) {
+      .card {
+        padding: 18px;
+        gap: 14px;
+      }
+    }
+
+    /* Corner pixel rivets */
+    .card::before,
+    .card::after {
+      content: '';
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: var(--gold);
+      pointer-events: none;
+    }
+
+    .card::before {
+      top: 5px;
+      left: 5px;
+      opacity: 0.7;
+    }
+
+    .card::after {
+      top: 5px;
+      right: 5px;
+      opacity: 0.7;
+    }
+
+    /* Header */
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+    }
+
+    .header-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .date-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: rgba(7, 20, 16, 0.65);
+      border: 1px solid rgba(243, 196, 82, 0.3);
+      border-radius: 3px;
+      padding: 4px 8px;
+      white-space: nowrap;
+    }
+
+    .sound-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      width: 34px;
+      height: 30px;
+      padding: 0;
+      border-radius: 3px;
+      border: 1px solid rgba(243, 196, 82, 0.45);
+      background: rgba(7, 20, 16, 0.75);
+      color: var(--gold);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 0 #050E0B;
+      transition: background 0.15s ease, transform 0.08s ease, box-shadow 0.08s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sound-btn:hover {
+      background: rgba(22, 54, 42, 0.95);
+      border-color: var(--gold);
+    }
+
+    .sound-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #050E0B;
+    }
+
+    .sound-btn.is-muted {
+      color: var(--text-muted);
+      border-color: rgba(167, 192, 181, 0.35);
+    }
+
+    .sound-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .sound-btn svg[hidden] {
+      display: none;
+    }
+
+    .title {
+      margin: 2px 0 0;
+      font-family: var(--font-pixel);
+      font-size: clamp(15px, 4.1vw, 16px);
+      font-weight: 400;
+      font-synthesis: none;
+      line-height: 1.45;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+      text-shadow:
+        2px 2px 0 #5C3D0E,
+        0 0 18px rgba(243, 196, 82, 0.32);
+      word-break: break-word;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 10px;
+      background: rgba(7, 20, 16, 0.72);
+      border: 1px solid rgba(243, 196, 82, 0.38);
+      border-radius: 3px;
+      font-family: var(--font-pixel);
+      font-size: clamp(9px, 2.5vw, 10px);
+      font-weight: 400;
+      font-synthesis: none;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+      color: var(--text-main);
+      transition: border-color 0.35s ease, box-shadow 0.35s ease, color 0.35s ease;
+    }
+
+    .status-pill.is-active {
+      border-color: var(--emerald);
+      color: var(--gold-soft);
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.25);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      background: var(--gold);
+      box-shadow: 0 0 8px rgba(243, 196, 82, 0.9);
+      animation: dotPulse 1.3s ease-in-out infinite;
+    }
+
+    .status-pill.is-active .status-dot {
+      background: var(--emerald);
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.95);
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.84); }
+    }
+
+    /* Pixel Scene Window */
+    .scene-wrapper {
+      position: relative;
+      padding-top: 8px;
+    }
+
+    .garland {
+      position: absolute;
+      top: 0;
+      left: 6px;
+      right: 6px;
+      height: 16px;
+      z-index: 2;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .garland::before {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: -2px;
+      right: -2px;
+      height: 2px;
+      background: #06110D;
+      box-shadow: 0 1px 0 rgba(243, 196, 82, 0.22);
+    }
+
+    .bulb {
+      position: relative;
+      width: 7px;
+      height: 9px;
+      margin-top: 4px;
+      background: var(--bulb-color, var(--gold));
+      border: 1px solid #06110D;
+      box-shadow: 0 0 8px var(--bulb-color, var(--gold));
+      animation: bulbTwinkle var(--bulb-dur, 1.8s) ease-in-out infinite;
+      animation-delay: var(--bulb-delay, 0s);
+    }
+
+    .bulb::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: 1px;
+      width: 3px;
+      height: 2px;
+      background: #2C3F37;
+    }
+
+    .bulb:nth-child(even) {
+      margin-top: 6px;
+    }
+
+    .bulb--ruby { --bulb-color: #DF444E; }
+    .bulb--gold { --bulb-color: #F3C452; }
+    .bulb--cream { --bulb-color: #FAF1E2; }
+    .bulb--emerald { --bulb-color: #4ADE80; }
+
+    @keyframes bulbTwinkle {
+      0%, 100% {
+        opacity: 1;
+        filter: brightness(1.15);
+      }
+      50% {
+        opacity: 0.42;
+        filter: brightness(0.7);
+      }
+    }
+
+    .scene-frame {
+      position: relative;
+      border: 2px solid var(--gold);
+      border-radius: 4px;
+      overflow: hidden;
+      background: #06120F;
+      box-shadow:
+        0 0 0 2px #071410,
+        inset 0 0 18px rgba(0, 0, 0, 0.65);
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .scene-hint {
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: rgba(250, 241, 226, 0.85);
+      background: rgba(7, 20, 16, 0.68);
+      border: 1px solid rgba(243, 196, 82, 0.35);
+      border-radius: 2px;
+      padding: 2px 5px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .scene-hint.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Terminal Log Window */
+    .log-window {
+      background: var(--card-surface);
+      border: 1.5px solid rgba(243, 196, 82, 0.45);
+      border-radius: 4px;
+      padding: 10px 11px;
+      font-family: var(--font-mono);
+      font-size: clamp(10.5px, 3vw, 12px);
+      line-height: 1.55;
+      color: var(--text-main);
+      min-height: 128px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .log-line {
+      margin: 0;
+      word-break: break-word;
+    }
+
+    .log-prefix {
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    .log-status {
+      color: var(--emerald);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .log-final {
+      color: var(--gold-soft);
+      font-weight: 600;
+    }
+
+    .log-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 12px;
+      margin-left: 2px;
+      vertical-align: -2px;
+      background: var(--gold);
+      animation: cursorBlink 0.78s steps(2, start) infinite;
+    }
+
+    @keyframes cursorBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Segmented Pixel Progress Bar */
+    .progress-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-pixel);
+      font-size: clamp(9px, 2.4vw, 10px);
+      font-weight: 400;
+      font-synthesis: none;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .progress-pct {
+      color: var(--gold);
+      font-weight: 400;
+      font-synthesis: none;
+    }
+
+    .progress-section.is-complete .progress-pct {
+      color: var(--emerald);
+      text-shadow: 0 0 10px rgba(74, 222, 128, 0.55);
+    }
+
+    .progress-track {
+      display: grid;
+      grid-template-columns: repeat(20, 1fr);
+      gap: 3px;
+      padding: 4px;
+      background: #06120E;
+      border: 2px solid var(--gold);
+      border-radius: 3px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+      transition: box-shadow 0.4s ease, border-color 0.4s ease;
+    }
+
+    .progress-section.is-complete .progress-track {
+      border-color: var(--gold-soft);
+      box-shadow:
+        inset 0 2px 6px rgba(0, 0, 0, 0.45),
+        0 0 18px rgba(243, 196, 82, 0.45),
+        0 0 28px rgba(201, 51, 60, 0.35);
+      animation: barGlow 1.9s ease-in-out infinite alternate;
+    }
+
+    @keyframes barGlow {
+      from {
+        box-shadow:
+          inset 0 2px 6px rgba(0, 0, 0, 0.45),
+          0 0 14px rgba(243, 196, 82, 0.42),
+          0 0 24px rgba(201, 51, 60, 0.25);
+      }
+      to {
+        box-shadow:
+          inset 0 2px 6px rgba(0, 0, 0, 0.3),
+          0 0 22px rgba(243, 196, 82, 0.68),
+          0 0 36px rgba(201, 51, 60, 0.48);
+      }
+    }
+
+    .progress-seg {
+      height: 15px;
+      background: rgba(167, 192, 181, 0.12);
+      border-radius: 1px;
+      transition: background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .progress-seg.is-filled {
+      background: linear-gradient(180deg, #FFE188 0%, #F3C452 55%, #C99422 100%);
+      box-shadow: inset 0 1px 0 rgba(250, 241, 226, 0.55);
+    }
+
+    .progress-seg.is-waiting {
+      background: linear-gradient(180deg, #FFE188 0%, #F3C452 60%, #C99422 100%);
+      animation: segPulse 0.95s ease-in-out infinite;
+    }
+
+    @keyframes segPulse {
+      0%, 100% {
+        opacity: 0.92;
+        box-shadow: 0 0 6px rgba(243, 196, 82, 0.7);
+      }
+      50% {
+        opacity: 0.28;
+        box-shadow: none;
+      }
+    }
+
+    /* Action Buttons */
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn {
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      width: 100%;
+      padding: 13px 8px;
+      border-radius: 4px;
+      border: 2px solid var(--gold);
+      font-family: var(--font-pixel);
+      font-size: clamp(11px, 2.9vw, 12px);
+      font-weight: 400;
+      font-synthesis: none;
+      line-height: 1.4;
+      color: var(--text-main);
+      text-align: center;
+      letter-spacing: 0.5px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn:focus-visible {
+      outline: 2px dashed var(--text-main);
+      outline-offset: 3px;
+    }
+
+    .btn:disabled {
+      cursor: default;
+      filter: brightness(0.95);
+    }
+
+    .btn-primary {
+      background: var(--ruby);
+      box-shadow:
+        0 4px 0 var(--ruby-shadow),
+        0 8px 18px rgba(143, 29, 36, 0.42),
+        inset 0 2px 0 rgba(250, 241, 226, 0.2);
+      text-shadow: 0 2px 0 rgba(78, 12, 16, 0.75);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--ruby-hover);
+      box-shadow:
+        0 4px 0 var(--ruby-shadow),
+        0 10px 24px rgba(223, 68, 78, 0.45),
+        inset 0 2px 0 rgba(250, 241, 226, 0.28);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 var(--ruby-shadow),
+        0 3px 10px rgba(143, 29, 36, 0.35),
+        inset 0 1px 0 rgba(250, 241, 226, 0.16);
+    }
+
+    .btn-secondary {
+      background: var(--pine-btn);
+      color: var(--gold-soft);
+      border-color: rgba(243, 196, 82, 0.78);
+      box-shadow:
+        0 4px 0 var(--pine-btn-shadow),
+        inset 0 1px 0 rgba(250, 241, 226, 0.12);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--pine-btn-hover);
+      border-color: var(--gold);
+      color: var(--text-main);
+    }
+
+    .btn-secondary:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        0 1px 0 var(--pine-btn-shadow),
+        inset 0 1px 0 rgba(250, 241, 226, 0.08);
+    }
+
+    .btn-ghost {
+      background: rgba(7, 20, 16, 0.78);
+      color: var(--text-muted);
+      border-color: rgba(167, 192, 181, 0.45);
+      box-shadow: 0 3px 0 #050E0B;
+      padding: 11px 10px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-main);
+      border-color: var(--gold);
+    }
+
+    .btn-ghost:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #050E0B;
+    }
+
+    /* Footer */
+    .footer-note {
+      margin: 2px 0 0;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(243, 196, 82, 0.28);
+      text-align: center;
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .footer-note.is-personal {
+      color: var(--gold-soft);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(7, 20, 16, 0.62);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(14px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    .modal-layer.is-open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-dialog {
+      pointer-events: none;
+      width: 100%;
+      max-width: 416px;
+      max-height: calc(100dvh - 36px);
+      overflow-y: auto;
+      background: rgba(18, 43, 34, 0.96);
+      border: 2px solid var(--gold);
+      border-radius: 6px;
+      padding: 20px 18px 18px;
+      box-shadow:
+        0 0 0 3px #071410,
+        0 0 0 5px rgba(243, 196, 82, 0.35),
+        0 22px 60px rgba(0, 0, 0, 0.72),
+        0 0 42px rgba(243, 196, 82, 0.2),
+        inset 0 1px 0 rgba(250, 241, 226, 0.18);
+      transform: translateY(16px) scale(0.95);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-layer.is-open .modal-dialog {
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold-soft);
+      background: rgba(7, 20, 16, 0.75);
+      border: 1px solid rgba(243, 196, 82, 0.45);
+      border-radius: 3px;
+      padding: 2px 8px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-pixel);
+      font-size: clamp(11px, 3.2vw, 13px);
+      font-weight: 400;
+      font-synthesis: none;
+      letter-spacing: 0.02em;
+      line-height: 1.55;
+      color: var(--gold);
+      text-shadow: 2px 2px 0 #5C3D0E;
+    }
+
+    .modal-body {
+      background: rgba(7, 20, 16, 0.56);
+      border: 1px solid rgba(243, 196, 82, 0.26);
+      border-radius: 4px;
+      padding: 14px;
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.58;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-body p {
+      margin: 0;
+    }
+
+    .greeting-lead {
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--gold-soft);
+    }
+
+    .wish-box {
+      min-height: 104px;
+      justify-content: center;
+      text-align: center;
+      font-size: 15.5px;
+      line-height: 1.6;
+      border-style: dashed;
+      border-color: rgba(243, 196, 82, 0.48);
+    }
+
+    .wish-text {
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .wish-text.is-switching {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    @media (min-width: 390px) {
+      .modal-actions--row {
+        display: grid;
+        grid-template-columns: 1.25fr 0.75fr;
+        gap: 9px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bulb,
+      .status-dot,
+      .log-cursor,
+      .progress-seg.is-waiting,
+      .progress-section.is-complete .progress-track {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <main class="page-shell">
+    <section class="card" aria-label="Новорічна листівка Оновлення 2027">
+      <header class="card-header">
+        <div class="header-top">
+          <span class="date-badge">31.12.2026 -&gt; 01.01.2027</span>
+          <button
+            type="button"
+            id="sound-toggle"
+            class="sound-btn"
+            aria-label="ЗВУК: УВІМК"
+            aria-pressed="true"
+            title="ЗВУК: УВІМК"
+          >
+            <svg id="icon-sound-on" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M2 6h3l4-3v10l-4-3H2V6z"/>
+              <rect x="11" y="5" width="1.5" height="6"/>
+              <rect x="13.5" y="3.5" width="1.5" height="9"/>
+            </svg>
+            <svg id="icon-sound-off" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" hidden>
+              <path d="M2 6h3l4-3v10l-4-3H2V6z"/>
+              <path d="M11 6l1-1 1.5 1.5L15 5l1 1-1.5 1.5L16 9l-1 1-1.5-1.5L12 10l-1-1 1.5-1.5L11 6z" transform="translate(-0.5 0.5)"/>
+            </svg>
+          </button>
+        </div>
+
+        <h1 class="title">ОНОВЛЕННЯ // 2027</h1>
+
+        <div id="status-pill" class="status-pill" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">ГОТОВО ДО ЗАПУСКУ</span>
+        </div>
+      </header>
+
+      <div class="scene-wrapper">
+        <div class="garland" aria-hidden="true">
+          <span class="bulb bulb--ruby" style="--bulb-dur:1.9s;--bulb-delay:0.0s"></span>
+          <span class="bulb bulb--gold" style="--bulb-dur:1.6s;--bulb-delay:0.35s"></span>
+          <span class="bulb bulb--cream" style="--bulb-dur:2.1s;--bulb-delay:0.7s"></span>
+          <span class="bulb bulb--emerald" style="--bulb-dur:1.7s;--bulb-delay:0.2s"></span>
+          <span class="bulb bulb--ruby" style="--bulb-dur:2.0s;--bulb-delay:0.9s"></span>
+          <span class="bulb bulb--gold" style="--bulb-dur:1.5s;--bulb-delay:0.45s"></span>
+          <span class="bulb bulb--cream" style="--bulb-dur:2.2s;--bulb-delay:0.15s"></span>
+          <span class="bulb bulb--emerald" style="--bulb-dur:1.8s;--bulb-delay:0.6s"></span>
+          <span class="bulb bulb--ruby" style="--bulb-dur:1.65s;--bulb-delay:1.05s"></span>
+          <span class="bulb bulb--gold" style="--bulb-dur:2.05s;--bulb-delay:0.5s"></span>
+          <span class="bulb bulb--cream" style="--bulb-dur:1.75s;--bulb-delay:0.8s"></span>
+        </div>
+        <div class="scene-frame">
+          <canvas id="scene-canvas" width="320" height="200"></canvas>
+          <span id="scene-hint" class="scene-hint">Тап по екрану — салют!</span>
+        </div>
+      </div>
+
+      <div class="log-window" aria-live="polite" aria-label="Лог підготовки 2027">
+        <div id="log-lines"></div>
+      </div>
+
+      <div id="progress-section" class="progress-section">
+        <div class="progress-meta">
+          <span id="progress-label">ЗАВАНТАЖЕННЯ 2027:</span>
+          <span id="progress-pct" class="progress-pct">0%</span>
+        </div>
+        <div id="progress-track" class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="btn-launch" class="btn btn-primary">[ 🚀 ЗАПУСТИТИ 2027 ]</button>
+        <button type="button" id="btn-wish" class="btn btn-secondary">[ 🎁 ПОБАЖАННЯ НА 2027 ]</button>
+      </div>
+
+      <p id="personal-line" class="footer-note">З Новим 2027 роком!</p>
+    </section>
+  </main>
+
+  <div id="modal-backdrop" class="modal-backdrop" aria-hidden="true"></div>
+
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Greeting Modal -->
+  <div id="modal-greeting" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="greeting-title" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="greeting-title" class="modal-title">✨ НОВИЙ РІК УСПІШНО ЗАВАНТАЖЕНО!</h2>
+      </div>
+      <div class="modal-body">
+        <p id="greeting-lead" class="greeting-lead">З Новим 2027 роком!</p>
+        <p>Нехай у 2027-му буде помітно менше проблем, зайвих хвилювань і втоми — і набагато більше крутих подій, живих емоцій, несподіваної удачі та моментів, які захочеться згадувати.</p>
+        <p>Нехай поруч завжди будуть свої люди, плани складаються легко, а енергії й натхнення вистачає на все, що задумаєш. Заряджаємо 2027-й на максимум!</p>
+      </div>
+      <div class="modal-actions modal-actions--row">
+        <button type="button" id="btn-modal-firework" class="btn btn-primary">[ ЩЕ САЛЮТ 🎆 ]</button>
+        <button type="button" id="btn-modal-greeting-close" class="btn btn-ghost">[ ЗАКРИТИ ]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wish Modal -->
+  <div id="modal-wish" class="modal-layer" role="dialog" aria-modal="true" aria-labelledby="wish-title" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <span id="wish-counter" class="modal-badge">#1 / 8</span>
+        <h2 id="wish-title" class="modal-title">🎁 ПОБАЖАННЯ НА 2027</h2>
+      </div>
+      <div class="modal-body wish-box">
+        <p id="wish-text" class="wish-text"></p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btn-wish-next" class="btn btn-secondary">[ ВИТЯГНУТИ ЩЕ ОДНЕ ]</button>
+        <button type="button" id="btn-modal-wish-close" class="btn btn-ghost">[ ЗАКРИТИ ]</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="flash-overlay" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------------------------------------------------------
+         Personalization (?to=Ім'я) — strictly via textContent
+      --------------------------------------------------------- */
+      function getRecipientName() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const raw = params.get('to');
+          if (!raw) return '';
+          return raw.replace(/\s+/g, ' ').trim().slice(0, 40);
+        } catch (err) {
+          return '';
+        }
+      }
+
+      const recipientName = getRecipientName();
+      const personalLineEl = document.getElementById('personal-line');
+      const greetingLeadEl = document.getElementById('greeting-lead');
+
+      if (recipientName) {
+        personalLineEl.textContent = `Для тебе, ${recipientName} — з Новим 2027 роком!`;
+        personalLineEl.classList.add('is-personal');
+        greetingLeadEl.textContent = `${recipientName}, з Новим роком!`;
+      } else {
+        personalLineEl.textContent = 'З Новим 2027 роком!';
+        greetingLeadEl.textContent = 'З Новим 2027 роком!';
+      }
+
+      /* ---------------------------------------------------------
+         DOM references
+      --------------------------------------------------------- */
+      const bgCanvas = document.getElementById('bg-canvas');
+      const bgCtx = bgCanvas.getContext('2d');
+      const fxCanvas = document.getElementById('fx-canvas');
+      const fxCtx = fxCanvas.getContext('2d');
+      const sceneCanvas = document.getElementById('scene-canvas');
+      const sceneDisplayCtx = sceneCanvas.getContext('2d');
+
+      const soundToggleBtn = document.getElementById('sound-toggle');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+
+      const statusPill = document.getElementById('status-pill');
+      const statusText = document.getElementById('status-text');
+      const sceneHint = document.getElementById('scene-hint');
+      const logLinesEl = document.getElementById('log-lines');
+      const progressSection = document.getElementById('progress-section');
+      const progressLabel = document.getElementById('progress-label');
+      const progressTrack = document.getElementById('progress-track');
+      const progressPct = document.getElementById('progress-pct');
+
+      const btnLaunch = document.getElementById('btn-launch');
+      const btnWish = document.getElementById('btn-wish');
+
+      const modalBackdrop = document.getElementById('modal-backdrop');
+      const modalGreeting = document.getElementById('modal-greeting');
+      const btnModalFirework = document.getElementById('btn-modal-firework');
+      const btnModalGreetingClose = document.getElementById('btn-modal-greeting-close');
+
+      const modalWish = document.getElementById('modal-wish');
+      const wishCounter = document.getElementById('wish-counter');
+      const wishText = document.getElementById('wish-text');
+      const btnWishNext = document.getElementById('btn-wish-next');
+      const btnModalWishClose = document.getElementById('btn-modal-wish-close');
+
+      const flashOverlay = document.getElementById('flash-overlay');
+
+      /* ---------------------------------------------------------
+         Web Audio API 8-bit Sound Engine (zero external files)
+      --------------------------------------------------------- */
+      const SoundEngine = {
+        ctx: null,
+        enabled: true,
+
+        ensureContext() {
+          if (!this.enabled) return null;
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!AudioCtx) return null;
+              this.ctx = new AudioCtx();
+            }
+            if (this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(function () {});
+            }
+            return this.ctx;
+          } catch (err) {
+            return null;
+          }
+        },
+
+        toggle() {
+          this.enabled = !this.enabled;
+          if (this.enabled) {
+            this.ensureContext();
+            this.playClick();
+          }
+          return this.enabled;
+        },
+
+        playTone(freq, duration, type, gainPeak, startOffset) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime + (startOffset || 0);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainPeak || 0.06, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.02);
+        },
+
+        playClick() {
+          this.playTone(587.33, 0.08, 'triangle', 0.05, 0);
+        },
+
+        playWish() {
+          this.playTone(659.25, 0.16, 'triangle', 0.055, 0);
+          this.playTone(830.61, 0.18, 'triangle', 0.05, 0.09);
+          this.playTone(987.77, 0.34, 'triangle', 0.06, 0.18);
+        },
+
+        playLaunchFanfare() {
+          // Warm festive 8-bit major-9 chord arpeggio
+          const notes = [
+            { f: 523.25, t: 0.00, d: 0.22, v: 0.065 },
+            { f: 659.25, t: 0.08, d: 0.24, v: 0.06 },
+            { f: 783.99, t: 0.16, d: 0.28, v: 0.06 },
+            { f: 987.77, t: 0.24, d: 0.36, v: 0.055 },
+            { f: 1174.66, t: 0.34, d: 0.55, v: 0.05 },
+            { f: 1046.50, t: 0.44, d: 0.85, v: 0.065 }
+          ];
+          notes.forEach((n) => {
+            this.playTone(n.f, n.d, 'triangle', n.v, n.t);
+            this.playTone(n.f * 0.5, n.d * 0.9, 'sine', n.v * 0.45, n.t);
+          });
+          // Soft retro shimmer
+          this.playTone(1318.51, 0.65, 'square', 0.012, 0.46);
+        },
+
+        playFireworkPop(delaySec) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          try {
+            const start = ctx.currentTime + (delaySec || 0);
+
+            // Soft low thump
+            const osc = ctx.createOscillator();
+            const oGain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(145 + Math.random() * 35, start);
+            osc.frequency.exponentialRampToValueAtTime(42, start + 0.16);
+            oGain.gain.setValueAtTime(0.001, start);
+            oGain.gain.linearRampToValueAtTime(0.09, start + 0.01);
+            oGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
+            osc.connect(oGain);
+            oGain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.2);
+
+            // Filtered crackle noise burst
+            const sampleRate = ctx.sampleRate;
+            const len = Math.floor(sampleRate * 0.28);
+            const buf = ctx.createBuffer(1, len, sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              const env = Math.pow(1 - i / len, 1.8);
+              data[i] = (Math.random() * 2 - 1) * env;
+            }
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1500 + Math.random() * 900, start);
+            filter.Q.setValueAtTime(0.75, start);
+
+            const nGain = ctx.createGain();
+            nGain.gain.setValueAtTime(0.001, start);
+            nGain.gain.linearRampToValueAtTime(0.065, start + 0.012);
+            nGain.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);
+
+            src.connect(filter);
+            filter.connect(nGain);
+            nGain.connect(ctx.destination);
+            src.start(start);
+
+            // Tiny golden sparkle ping
+            this.playTone(1560 + Math.random() * 520, 0.12, 'triangle', 0.014, (delaySec || 0) + 0.04);
+          } catch (err) {
+            // Silently ignore Web Audio errors
+          }
+        }
+      };
+
+      function updateSoundButton() {
+        const label = SoundEngine.enabled ? 'ЗВУК: УВІМК' : 'ЗВУК: ВИМК';
+        soundToggleBtn.setAttribute('aria-pressed', String(SoundEngine.enabled));
+        soundToggleBtn.setAttribute('aria-label', label);
+        soundToggleBtn.title = label;
+        soundToggleBtn.classList.toggle('is-muted', !SoundEngine.enabled);
+        iconSoundOn.hidden = !SoundEngine.enabled;
+        iconSoundOff.hidden = SoundEngine.enabled;
+      }
+
+      soundToggleBtn.addEventListener('click', function () {
+        SoundEngine.toggle();
+        updateSoundButton();
+      });
+
+      /* ---------------------------------------------------------
+         Segmented Pixel Progress Bar (20 segments)
+      --------------------------------------------------------- */
+      const TOTAL_SEGMENTS = 20;
+      const segments = [];
+      for (let i = 0; i < TOTAL_SEGMENTS; i++) {
+        const seg = document.createElement('div');
+        seg.className = 'progress-seg';
+        progressTrack.appendChild(seg);
+        segments.push(seg);
+      }
+
+      let currentProgress = 0;
+      function setProgress(pct, isWaitingAt99) {
+        currentProgress = Math.max(0, Math.min(100, Math.round(pct)));
+        if (currentProgress === 100) {
+          progressLabel.textContent = 'ЗАВАНТАЖЕННЯ:';
+          progressPct.textContent = '100% ГОТОВО';
+        } else {
+          progressLabel.textContent = 'ЗАВАНТАЖЕННЯ 2027:';
+          progressPct.textContent = `${currentProgress}%`;
+        }
+        progressTrack.setAttribute('aria-valuenow', String(currentProgress));
+
+        const fullCount = currentProgress === 100
+          ? TOTAL_SEGMENTS
+          : Math.floor((currentProgress / 100) * TOTAL_SEGMENTS);
+
+        for (let i = 0; i < TOTAL_SEGMENTS; i++) {
+          const seg = segments[i];
+          seg.classList.remove('is-filled', 'is-waiting');
+          if (i < fullCount) {
+            seg.classList.add('is-filled');
+          } else if (isWaitingAt99 && i === TOTAL_SEGMENTS - 1) {
+            seg.classList.add('is-waiting');
+          }
+        }
+      }
+
+      /* ---------------------------------------------------------
+         Terminal Log Typewriter Sequence (~650ms intervals)
+      --------------------------------------------------------- */
+      const LOG_ENTRIES = [
+        { text: '> Видалення багів і проблем 2026... ', badge: '[ УСПІШНО ]', targetPct: 24 },
+        { text: '> Скидання втоми та зайвої метушні... ', badge: '[ OK ]', targetPct: 48 },
+        { text: '> Завантаження удачі, енергії та кайфу... ', badge: '[ 100% ]', targetPct: 74 },
+        { text: '> Налаштування новорічного настрою... ', badge: '[ МАКСИМУМ ]', targetPct: 92 },
+        { text: '> Усе готово. Можна запускати 2027!', badge: '', final: true, targetPct: 99 }
+      ];
+
+      let logCompleted = false;
+      let logTimerIds = [];
+      let activeCursor = null;
+
+      function clearLogTimers() {
+        logTimerIds.forEach((id) => window.clearTimeout(id));
+        logTimerIds = [];
+      }
+
+      function createLogRow(entry) {
+        const p = document.createElement('p');
+        p.className = 'log-line';
+
+        const prefixSpan = document.createElement('span');
+        prefixSpan.className = 'log-prefix';
+        prefixSpan.textContent = '>';
+
+        const bodySpan = document.createElement('span');
+        if (entry.final) bodySpan.className = 'log-final';
+
+        p.appendChild(prefixSpan);
+        p.appendChild(bodySpan);
+        return { p, bodySpan };
+      }
+
+      function renderAllLogsInstant() {
+        clearLogTimers();
+        if (logCompleted) return;
+        logLinesEl.innerHTML = '';
+        LOG_ENTRIES.forEach((entry) => {
+          const { p, bodySpan } = createLogRow(entry);
+          bodySpan.textContent = entry.text.slice(1);
+          if (entry.badge) {
+            const badgeSpan = document.createElement('span');
+            badgeSpan.className = 'log-status';
+            badgeSpan.textContent = entry.badge;
+            p.appendChild(badgeSpan);
+          }
+          logLinesEl.appendChild(p);
+        });
+        activeCursor = document.createElement('span');
+        activeCursor.className = 'log-cursor';
+        activeCursor.setAttribute('aria-hidden', 'true');
+        if (logLinesEl.lastElementChild) {
+          logLinesEl.lastElementChild.appendChild(activeCursor);
+        }
+        logCompleted = true;
+      }
+
+      function startLogSequence() {
+        let index = 0;
+
+        function removeCursor() {
+          if (activeCursor && activeCursor.parentNode) {
+            activeCursor.parentNode.removeChild(activeCursor);
+          }
+        }
+
+        function attachCursor(parent) {
+          if (!activeCursor) {
+            activeCursor = document.createElement('span');
+            activeCursor.className = 'log-cursor';
+            activeCursor.setAttribute('aria-hidden', 'true');
+          }
+          parent.appendChild(activeCursor);
+        }
+
+        function typeNextLine() {
+          if (logCompleted) return;
+          if (index >= LOG_ENTRIES.length) {
+            logCompleted = true;
+            setProgress(99, true);
+            return;
+          }
+
+          const entry = LOG_ENTRIES[index];
+          const bodyContent = entry.text.slice(1); // omit leading '>'
+          const { p, bodySpan } = createLogRow(entry);
+          logLinesEl.appendChild(p);
+          attachCursor(p);
+
+          const startPct = currentProgress;
+          const endPct = entry.targetPct;
+          let charIdx = 0;
+          const charDelay = bodyContent.length > 36 ? 12 : 16;
+
+          function stepChar() {
+            if (logCompleted) return;
+            charIdx += 2;
+            if (charIdx >= bodyContent.length) {
+              bodySpan.textContent = bodyContent;
+              if (entry.badge) {
+                const badgeSpan = document.createElement('span');
+                badgeSpan.className = 'log-status';
+                badgeSpan.textContent = entry.badge;
+                removeCursor();
+                p.appendChild(badgeSpan);
+                attachCursor(p);
+              }
+              const isLast = index === LOG_ENTRIES.length - 1;
+              setProgress(endPct, isLast);
+              index++;
+              if (isLast) {
+                logCompleted = true;
+                return;
+              }
+              logTimerIds.push(window.setTimeout(typeNextLine, 650));
+            } else {
+              bodySpan.textContent = bodyContent.slice(0, charIdx);
+              const frac = charIdx / bodyContent.length;
+              setProgress(startPct + (endPct - startPct) * frac, false);
+              logTimerIds.push(window.setTimeout(stepChar, charDelay));
+            }
+          }
+
+          stepChar();
+        }
+
+        logTimerIds.push(window.setTimeout(typeNextLine, 260));
+      }
+
+      /* ---------------------------------------------------------
+         Viewport Canvas Sizing (DPR-aware)
+      --------------------------------------------------------- */
+      let viewW = window.innerWidth;
+      let viewH = window.innerHeight;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // Background canvas state
+      let bgStars = [];
+      let bgSnow = [];
+
+      function initBgEntities() {
+        const starCount = Math.max(42, Math.min(68, Math.round((viewW * viewH) / 14000)));
+        bgStars = [];
+        for (let i = 0; i < starCount; i++) {
+          bgStars.push({
+            x: Math.random() * viewW,
+            y: Math.random() * viewH * 0.72,
+            size: Math.random() < 0.28 ? 3 : 2,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.1 + Math.random() * 1.9,
+            gold: Math.random() < 0.65
+          });
+        }
+
+        const snowCount = Math.max(55, Math.min(90, Math.round(viewW / 10) + 25));
+        bgSnow = [];
+        for (let i = 0; i < snowCount; i++) {
+          const r = Math.random();
+          const size = r < 0.55 ? 2 : r < 0.88 ? 3 : 4;
+          bgSnow.push({
+            x: Math.random() * viewW,
+            y: Math.random() * viewH,
+            size: size,
+            vy: (14 + size * 8) * (0.78 + Math.random() * 0.52),
+            swayAmp: 8 + Math.random() * 16,
+            swayFreq: 0.6 + Math.random() * 0.9,
+            phase: Math.random() * Math.PI * 2,
+            alpha: size === 2 ? 0.42 : size === 3 ? 0.68 : 0.85
+          });
+        }
+      }
+
+      function resizeCanvases() {
+        viewW = Math.max(1, window.innerWidth);
+        viewH = Math.max(1, window.innerHeight);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        bgCanvas.width = Math.round(viewW * dpr);
+        bgCanvas.height = Math.round(viewH * dpr);
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        bgCtx.imageSmoothingEnabled = false;
+
+        fxCanvas.width = Math.round(viewW * dpr);
+        fxCanvas.height = Math.round(viewH * dpr);
+        fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fxCtx.imageSmoothingEnabled = false;
+
+        const sceneRect = sceneCanvas.getBoundingClientRect();
+        const sw = Math.max(160, Math.round((sceneRect.width || 320) * dpr));
+        const sh = Math.max(100, Math.round((sceneRect.height || 200) * dpr));
+        sceneCanvas.width = sw;
+        sceneCanvas.height = sh;
+        sceneDisplayCtx.imageSmoothingEnabled = false;
+
+        initBgEntities();
+      }
+
+      /* ---------------------------------------------------------
+         Full-screen Pixel Fireworks & Confetti Engine (#fx-canvas)
+      --------------------------------------------------------- */
+      const FX_COLORS = ['#F3C452', '#FFE188', '#DF444E', '#C9333C', '#4ADE80', '#FAF1E2', '#FF9F43'];
+      const MAX_FX_PARTICLES = 620;
+      const fxParticles = [];
+      const fxConfetti = [];
+      let fxTimers = [];
+      let ambientSalvoTimer = null;
+
+      function spawnFireworkBurst(x, y, options) {
+        const opts = options || {};
+        const count = opts.count || (36 + Math.floor(Math.random() * 18));
+        const primaryColor = opts.color || FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
+        const secondaryColor = FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)];
+        const power = opts.power || (viewW < 500 ? 155 : 225);
+        const pixelSize = viewW < 500 ? 3 : 4;
+
+        // Inner flash puff
+        if (fxParticles.length < MAX_FX_PARTICLES) {
+          fxParticles.push({
+            x,
+            y,
+            vx: 0,
+            vy: 0,
+            size: pixelSize * 3.2,
+            color: '#FAF1E2',
+            life: 0.14,
+            maxLife: 0.14,
+            gravity: 0,
+            drag: 1,
+            twinkle: false,
+            prevX: x,
+            prevY: y
+          });
+        }
+
+        for (let i = 0; i < count; i++) {
+          if (fxParticles.length >= MAX_FX_PARTICLES) break;
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.24;
+          const ring = i % 3 === 0 ? 0.62 : 1.0;
+          const speed = power * ring * (0.68 + Math.random() * 0.55);
+          const life = 0.78 + Math.random() * 0.56;
+          const pick = Math.random();
+          const color = pick < 0.58 ? primaryColor : pick < 0.85 ? secondaryColor : '#FAF1E2';
+
+          fxParticles.push({
+            x,
+            y,
+            prevX: x,
+            prevY: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            size: Math.random() < 0.35 ? pixelSize + 1 : pixelSize,
+            color,
+            life,
+            maxLife: life,
+            gravity: 135 + Math.random() * 35,
+            drag: 0.965,
+            twinkle: Math.random() < 0.55
+          });
+        }
+
+        if (opts.confetti !== false) {
+          spawnConfetti(x, y, opts.confettiCount || 12);
+        }
+
+        if (opts.sound) {
+          SoundEngine.playFireworkPop(0);
+        }
+      }
+
+      function spawnConfetti(x, y, count) {
+        for (let i = 0; i < count; i++) {
+          if (fxConfetti.length >= 160) break;
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.2;
+          const speed = 45 + Math.random() * 145;
+          const life = 2.1 + Math.random() * 1.4;
+          fxConfetti.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 25,
+            w: 4 + Math.floor(Math.random() * 3),
+            h: 3 + Math.floor(Math.random() * 2),
+            color: FX_COLORS[Math.floor(Math.random() * FX_COLORS.length)],
+            phase: Math.random() * Math.PI * 2,
+            spin: 5 + Math.random() * 6,
+            sway: 20 + Math.random() * 28,
+            life,
+            maxLife: life
+          });
+        }
+      }
+
+      function launchSalvo(burstCount, withSound) {
+        const total = burstCount || 5;
+        for (let i = 0; i < total; i++) {
+          const delay = i * 230 + Math.floor(Math.random() * 90);
+          const id = window.setTimeout(function () {
+            const marginX = Math.max(40, viewW * 0.12);
+            const x = marginX + Math.random() * (viewW - marginX * 2);
+            const y = viewH * (0.12 + Math.random() * 0.44);
+            spawnFireworkBurst(x, y, {
+              confetti: true,
+              confettiCount: 14,
+              sound: withSound && i < 4
+            });
+          }, delay);
+          fxTimers.push(id);
+        }
+      }
+
+      function startAmbientSalvos() {
+        if (ambientSalvoTimer) return;
+        let count = 0;
+        ambientSalvoTimer = window.setInterval(function () {
+          if (document.hidden) return;
+          count++;
+          // Gentle ongoing celebration bursts
+          const x = viewW * (0.14 + Math.random() * 0.72);
+          const y = viewH * (0.14 + Math.random() * 0.36);
+          spawnFireworkBurst(x, y, {
+            count: 30,
+            confetti: count % 2 === 0,
+            confettiCount: 8,
+            sound: false
+          });
+        }, 2800);
+      }
+
+      function updateAndDrawFx(dt) {
+        fxCtx.clearRect(0, 0, viewW, viewH);
+
+        // Fireworks sparks
+        for (let i = fxParticles.length - 1; i >= 0; i--) {
+          const p = fxParticles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            fxParticles.splice(i, 1);
+            continue;
+          }
+          p.prevX = p.x;
+          p.prevY = p.y;
+          const dragFactor = Math.pow(p.drag, dt * 60);
+          p.vx *= dragFactor;
+          p.vy = p.vy * dragFactor + p.gravity * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+
+          const norm = p.life / p.maxLife;
+          let alpha = Math.min(1, norm * 1.4);
+          if (p.twinkle && norm < 0.45) {
+            alpha *= Math.sin(p.life * 45) > 0 ? 1 : 0.3;
+          }
+
+          // Pixel trail segment
+          if (p.gravity > 0 && norm > 0.15) {
+            fxCtx.globalAlpha = alpha * 0.45;
+            fxCtx.fillStyle = p.color;
+            const tx = Math.round((p.x + p.prevX) * 0.5);
+            const ty = Math.round((p.y + p.prevY) * 0.5);
+            fxCtx.fillRect(tx - 1, ty - 1, Math.max(2, p.size - 1), Math.max(2, p.size - 1));
+          }
+
+          fxCtx.globalAlpha = alpha;
+          fxCtx.fillStyle = p.color;
+          const s = p.size;
+          fxCtx.fillRect(Math.round(p.x - s * 0.5), Math.round(p.y - s * 0.5), s, s);
+        }
+
+        // Festive confetti ribbons
+        for (let i = fxConfetti.length - 1; i >= 0; i--) {
+          const c = fxConfetti[i];
+          c.life -= dt;
+          if (c.life <= 0 || c.y > viewH + 20) {
+            fxConfetti.splice(i, 1);
+            continue;
+          }
+          c.phase += c.spin * dt;
+          c.vx *= Math.pow(0.97, dt * 60);
+          c.vy = Math.min(105, c.vy + 78 * dt);
+          c.x += (c.vx + Math.sin(c.phase) * c.sway) * dt;
+          c.y += c.vy * dt;
+
+          const alpha = Math.min(1, (c.life / c.maxLife) * 2.2);
+          const flip = Math.max(0.28, Math.abs(Math.cos(c.phase * 1.4)));
+          fxCtx.globalAlpha = alpha;
+          fxCtx.fillStyle = c.color;
+          fxCtx.fillRect(
+            Math.round(c.x),
+            Math.round(c.y),
+            Math.max(2, Math.round(c.w)),
+            Math.max(2, Math.round(c.h * flip))
+          );
+        }
+
+        fxCtx.globalAlpha = 1;
+      }
+
+      /* ---------------------------------------------------------
+         Background Stars & Pixel Snow (#bg-canvas)
+      --------------------------------------------------------- */
+      function updateAndDrawBg(dt, timeSec) {
+        bgCtx.clearRect(0, 0, viewW, viewH);
+
+        // Twinkling golden & cream pixel stars
+        for (let i = 0; i < bgStars.length; i++) {
+          const s = bgStars[i];
+          const tw = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(timeSec * s.speed + s.phase));
+          bgCtx.globalAlpha = tw;
+          bgCtx.fillStyle = s.gold ? '#F3C452' : '#FAF1E2';
+          const sx = Math.round(s.x);
+          const sy = Math.round(s.y);
+          bgCtx.fillRect(sx, sy, s.size, s.size);
+          if (s.size === 3 && tw > 0.85) {
+            bgCtx.globalAlpha = tw * 0.4;
+            bgCtx.fillRect(sx - 2, sy + 1, 7, 1);
+            bgCtx.fillRect(sx + 1, sy - 2, 1, 7);
+          }
+        }
+
+        // Falling pixel snow with gentle sway
+        for (let i = 0; i < bgSnow.length; i++) {
+          const f = bgSnow[i];
+          f.y += f.vy * dt;
+          if (f.y > viewH + 8) {
+            f.y = -8;
+            f.x = Math.random() * viewW;
+          }
+          const drawX = f.x + Math.sin(timeSec * f.swayFreq + f.phase) * f.swayAmp;
+          bgCtx.globalAlpha = f.alpha;
+          bgCtx.fillStyle = '#FAF1E2';
+          bgCtx.fillRect(Math.round(drawX), Math.round(f.y), f.size, f.size);
+        }
+
+        bgCtx.globalAlpha = 1;
+      }
+
+      /* ---------------------------------------------------------
+         Central Live Pixel Winter Scene (160x100 logical buffer)
+      --------------------------------------------------------- */
+      const LW = 160;
+      const LH = 100;
+      const sceneBuffer = document.createElement('canvas');
+      sceneBuffer.width = LW;
+      sceneBuffer.height = LH;
+      const sc = sceneBuffer.getContext('2d');
+      sc.imageSmoothingEnabled = false;
+
+      const sceneState = {
+        launched: false,
+        launchTime: 0,
+        nextMiniBurst: 0,
+        miniBursts: [],
+        stars: [],
+        snow: []
+      };
+
+      // Init mini scene stars & snow
+      for (let i = 0; i < 34; i++) {
+        sceneState.stars.push({
+          x: 4 + Math.floor(Math.random() * (LW - 8)),
+          y: 3 + Math.floor(Math.random() * 48),
+          phase: Math.random() * Math.PI * 2,
+          speed: 1.5 + Math.random() * 2.2,
+          gold: Math.random() < 0.7,
+          big: Math.random() < 0.18
+        });
+      }
+
+      for (let i = 0; i < 36; i++) {
+        sceneState.snow.push({
+          x: Math.random() * LW,
+          y: Math.random() * LH,
+          vy: 7 + Math.random() * 11,
+          phase: Math.random() * Math.PI * 2,
+          size: Math.random() < 0.25 ? 2 : 1
+        });
+      }
+
+      // Crisp 5x7 pixel bitmap glyphs for "2027"
+      const PIXEL_DIGITS = {
+        '2': [
+          '01110',
+          '10001',
+          '00001',
+          '00110',
+          '01000',
+          '10000',
+          '11111'
+        ],
+        '0': [
+          '01110',
+          '10001',
+          '10011',
+          '10101',
+          '11001',
+          '10001',
+          '01110'
+        ],
+        '7': [
+          '11111',
+          '00001',
+          '00010',
+          '00100',
+          '01000',
+          '01000',
+          '01000'
+        ]
+      };
+
+      // Garland bulbs coordinates on the tree (relative to center x=80)
+      const TREE_BULBS = [
+        { x: 78, y: 40, c: '#DF444E', p: 0.0 },
+        { x: 83, y: 42, c: '#F3C452', p: 0.9 },
+        { x: 74, y: 48, c: '#FAF1E2', p: 1.7 },
+        { x: 80, y: 50, c: '#DF444E', p: 2.5 },
+        { x: 86, y: 49, c: '#4ADE80', p: 0.4 },
+        { x: 70, y: 57, c: '#F3C452', p: 1.3 },
+        { x: 76, y: 59, c: '#DF444E', p: 2.8 },
+        { x: 83, y: 58, c: '#FAF1E2', p: 0.6 },
+        { x: 90, y: 57, c: '#F3C452', p: 2.1 },
+        { x: 66, y: 66, c: '#4ADE80', p: 1.1 },
+        { x: 73, y: 68, c: '#F3C452', p: 2.4 },
+        { x: 80, y: 66, c: '#DF444E', p: 0.2 },
+        { x: 87, y: 68, c: '#FAF1E2', p: 1.8 },
+        { x: 94, y: 66, c: '#DF444E', p: 3.0 },
+        { x: 71, y: 74, c: '#FAF1E2', p: 0.7 },
+        { x: 89, y: 74, c: '#F3C452', p: 1.9 }
+      ];
+
+      function spawnMiniFirework(cx, cy) {
+        const colors = ['#F3C452', '#DF444E', '#4ADE80', '#FAF1E2'];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const count = 16;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+          const speed = 15 + Math.random() * 16;
+          sceneState.miniBursts.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            color: Math.random() < 0.72 ? color : '#FAF1E2',
+            life: 0.75 + Math.random() * 0.45,
+            maxLife: 1.15
+          });
+        }
+      }
+
+      function drawPixelSky2027(timeSec) {
+        if (!sceneState.launched) return;
+        const elapsed = timeSec - sceneState.launchTime;
+        const reveal = Math.max(0, Math.min(1, elapsed / 0.85));
+
+        const text = '2027';
+        const scale = 2;
+        const glyphW = 5 * scale;
+        const gap = 3 * scale;
+        const totalW = text.length * glyphW + (text.length - 1) * gap;
+        const startX = Math.floor((LW - totalW) / 2);
+        const baseY = 9;
+        const bobY = Math.round(Math.sin(timeSec * 2.2) * 0.6);
+
+        // Soft glowing aura behind text
+        sc.globalAlpha = reveal * (0.22 + 0.08 * Math.sin(timeSec * 4));
+        sc.fillStyle = '#F3C452';
+        sc.fillRect(startX - 5, baseY + bobY - 3, totalW + 10, 7 * scale + 6);
+
+        sc.globalAlpha = 1;
+        for (let c = 0; c < text.length; c++) {
+          const glyph = PIXEL_DIGITS[text[c]];
+          const gx = startX + c * (glyphW + gap);
+          const charReveal = Math.max(0, Math.min(1, (reveal * 1.35) - c * 0.14));
+          if (charReveal <= 0) continue;
+
+          for (let r = 0; r < glyph.length; r++) {
+            const rowThreshold = (glyph.length - r) / glyph.length;
+            if (charReveal < rowThreshold * 0.65) continue;
+
+            for (let col = 0; col < glyph[r].length; col++) {
+              if (glyph[r][col] !== '1') continue;
+              const px = gx + col * scale;
+              const py = baseY + bobY + r * scale;
+
+              // Warm dark shadow
+              sc.fillStyle = '#4E2D09';
+              sc.fillRect(px + 1, py + 1, scale, scale);
+
+              // Glowing pixel fill
+              const shimmer = Math.sin(timeSec * 6 + c * 1.3 + r * 0.6 + col * 0.4) > 0.72;
+              sc.fillStyle = shimmer ? '#FAF1E2' : (r <= 1 ? '#FFE48C' : '#F3C452');
+              sc.fillRect(px, py, scale, scale);
+            }
+          }
+        }
+      }
+
+      function drawDistantPine(x, baseY, h, color) {
+        sc.fillStyle = color;
+        for (let row = 0; row < h; row++) {
+          const w = Math.floor((row / h) * (h * 0.62)) + 1;
+          sc.fillRect(x - Math.floor(w / 2), baseY - h + row, w, 1);
+        }
+      }
+
+      function drawGift(x, y, w, h, boxColor, ribbonColor) {
+        sc.fillStyle = boxColor;
+        sc.fillRect(x, y, w, h);
+        sc.fillStyle = ribbonColor;
+        sc.fillRect(x + Math.floor(w / 2), y, 1, h);
+        sc.fillRect(x, y + Math.floor(h / 2), w, 1);
+        sc.fillRect(x + Math.floor(w / 2) - 1, y - 1, 3, 1);
+      }
+
+      function drawPixelScene(dt, timeSec) {
+        // 1. Multi-band cozy night sky
+        const skyBands = [
+          { y: 0, h: 14, c: '#050F0C' },
+          { y: 14, h: 14, c: '#071612' },
+          { y: 28, h: 15, c: '#0A1E18' },
+          { y: 43, h: 16, c: '#0F2A22' },
+          { y: 59, h: 18, c: '#15362C' }
+        ];
+        skyBands.forEach((b) => {
+          sc.fillStyle = b.c;
+          sc.fillRect(0, b.y, LW, b.h);
+        });
+
+        // Subtle pixel dithering between sky bands
+        sc.fillStyle = '#071612';
+        for (let x = 0; x < LW; x += 2) sc.fillRect(x, 14, 1, 1);
+        sc.fillStyle = '#0A1E18';
+        for (let x = 1; x < LW; x += 2) sc.fillRect(x, 28, 1, 1);
+        sc.fillStyle = '#0F2A22';
+        for (let x = 0; x < LW; x += 2) sc.fillRect(x, 43, 1, 1);
+
+        // 2. Twinkling stars
+        for (let i = 0; i < sceneState.stars.length; i++) {
+          const st = sceneState.stars[i];
+          const tw = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(timeSec * st.speed + st.phase));
+          sc.globalAlpha = tw;
+          sc.fillStyle = st.gold ? '#F3C452' : '#FAF1E2';
+          sc.fillRect(st.x, st.y, 1, 1);
+          if (st.big && tw > 0.78) {
+            sc.globalAlpha = tw * 0.45;
+            sc.fillRect(st.x - 1, st.y, 3, 1);
+            sc.fillRect(st.x, st.y - 1, 1, 3);
+          }
+        }
+        sc.globalAlpha = 1;
+
+        // 3. Cozy crescent moon (upper left, transparent over sky gradient)
+        const mx = 17;
+        const my = 11;
+        const MOON_SHAPE = [
+          '001110',
+          '011100',
+          '111000',
+          '110000',
+          '110000',
+          '110000',
+          '111000',
+          '011100',
+          '001110'
+        ];
+        sc.fillStyle = '#FAF1E2';
+        for (let r = 0; r < MOON_SHAPE.length; r++) {
+          for (let c = 0; c < MOON_SHAPE[r].length; c++) {
+            if (MOON_SHAPE[r][c] === '1') {
+              sc.fillRect(mx + c, my + r, 1, 1);
+            }
+          }
+        }
+
+        // 4. Mini sky fireworks behind tree & hills (after launch)
+        if (sceneState.launched) {
+          if (timeSec >= sceneState.nextMiniBurst) {
+            const sideLeft = Math.random() < 0.5;
+            const bx = sideLeft ? (18 + Math.random() * 34) : (108 + Math.random() * 34);
+            const by = 16 + Math.random() * 32;
+            spawnMiniFirework(bx, by);
+            sceneState.nextMiniBurst = timeSec + 0.55 + Math.random() * 0.65;
+          }
+
+          for (let i = sceneState.miniBursts.length - 1; i >= 0; i--) {
+            const mb = sceneState.miniBursts[i];
+            mb.life -= dt;
+            if (mb.life <= 0) {
+              sceneState.miniBursts.splice(i, 1);
+              continue;
+            }
+            mb.vx *= 0.96;
+            mb.vy = mb.vy * 0.96 + 18 * dt;
+            mb.x += mb.vx * dt;
+            mb.y += mb.vy * dt;
+            sc.globalAlpha = Math.max(0, Math.min(1, mb.life / mb.maxLife * 1.4));
+            sc.fillStyle = mb.color;
+            sc.fillRect(Math.round(mb.x), Math.round(mb.y), 2, 2);
+          }
+          sc.globalAlpha = 1;
+        }
+
+        // 5. Pixel "2027" sign in the sky (after launch)
+        drawPixelSky2027(timeSec);
+
+        // 6. Distant pine treeline silhouettes
+        const pines = [
+          [10, 74, 18], [22, 73, 14], [36, 72, 16], [50, 73, 12],
+          [112, 73, 13], [126, 72, 18], [139, 73, 15], [152, 74, 19]
+        ];
+        pines.forEach((p) => drawDistantPine(p[0], p[1], p[2], '#0B231B'));
+
+        // 7. Layered snowy hills
+        for (let x = 0; x < LW; x++) {
+          const backY = Math.round(70 + Math.sin(x * 0.045 + 0.8) * 5 + Math.cos(x * 0.09) * 2);
+          sc.fillStyle = '#9BB8AD';
+          sc.fillRect(x, backY, 1, LH - backY);
+          sc.fillStyle = '#C7DCD3';
+          sc.fillRect(x, backY, 1, 2);
+
+          const frontY = Math.round(78 + Math.sin(x * 0.038 - 1.2) * 4 + Math.cos(x * 0.07 + 0.5) * 2);
+          sc.fillStyle = '#DDEAE4';
+          sc.fillRect(x, frontY, 1, LH - frontY);
+          sc.fillStyle = '#FAF1E2';
+          sc.fillRect(x, frontY, 1, 2);
+          // Soft shadow at very bottom
+          if (frontY + 14 < LH) {
+            sc.fillStyle = '#B8D0C6';
+            sc.fillRect(x, frontY + 14, 1, LH - (frontY + 14));
+          }
+        }
+
+        // Warm ambient light pool under tree
+        sc.globalAlpha = sceneState.launched ? 0.25 : 0.14;
+        sc.fillStyle = '#F3C452';
+        sc.fillRect(60, 79, 40, 6);
+        sc.fillRect(66, 85, 28, 3);
+        sc.globalAlpha = 1;
+
+        // 8. Center Christmas tree
+        const cx = 80;
+        // Ground shadow under trunk
+        sc.fillStyle = '#8FAEA2';
+        sc.fillRect(cx - 14, 83, 28, 2);
+
+        // Trunk
+        sc.fillStyle = '#4A2B1D';
+        sc.fillRect(cx - 3, 76, 6, 8);
+        sc.fillStyle = '#6B402A';
+        sc.fillRect(cx - 2, 76, 3, 8);
+
+        // 5 tiered evergreen boughs
+        const tiers = [
+          { y: 31, h: 11, minW: 2, maxW: 12 },
+          { y: 40, h: 12, minW: 6, maxW: 20 },
+          { y: 49, h: 12, minW: 10, maxW: 28 },
+          { y: 58, h: 12, minW: 14, maxW: 36 },
+          { y: 67, h: 11, minW: 18, maxW: 44 }
+        ];
+
+        tiers.forEach((tier, tIdx) => {
+          for (let r = 0; r < tier.h; r++) {
+            const frac = r / (tier.h - 1);
+            const w = Math.round(tier.minW + (tier.maxW - tier.minW) * frac);
+            const x0 = cx - Math.floor(w / 2);
+            const y0 = tier.y + r;
+
+            // Main foliage
+            sc.fillStyle = '#154735';
+            sc.fillRect(x0, y0, w, 1);
+
+            // Inner sunlit left-center pine shade
+            if (w > 4) {
+              sc.fillStyle = '#1D5E45';
+              sc.fillRect(x0 + 1, y0, Math.floor(w * 0.62), 1);
+            }
+
+            // Deep right shadow
+            if (w > 6) {
+              sc.fillStyle = '#0E3326';
+              sc.fillRect(x0 + Math.floor(w * 0.72), y0, w - Math.floor(w * 0.72), 1);
+            }
+
+            // Bottom snowy fringe on each bough
+            if (r === tier.h - 1) {
+              sc.fillStyle = '#2B7A58';
+              sc.fillRect(x0 + 1, y0 - 1, w - 2, 1);
+              sc.fillStyle = '#FAF1E2';
+              for (let sx = 0; sx < w; sx += (tIdx % 2 === 0 ? 4 : 5)) {
+                sc.fillRect(x0 + sx, y0, Math.min(2, w - sx), 1);
+              }
+            }
+          }
+        });
+
+        // 9. Cozy wrapped pixel gifts beneath the tree
+        drawGift(65, 78, 7, 6, '#C9333C', '#F3C452');
+        drawGift(86, 79, 8, 5, '#1D5E45', '#DF444E');
+        drawGift(74, 80, 6, 5, '#F3C452', '#C9333C');
+
+        // 10. Twinkling garland bulbs on the tree
+        for (let i = 0; i < TREE_BULBS.length; i++) {
+          const b = TREE_BULBS[i];
+          const pulse = 0.5 + 0.5 * Math.sin(timeSec * (sceneState.launched ? 5.2 : 2.8) + b.p);
+          const bright = pulse > 0.35;
+          if (bright) {
+            sc.globalAlpha = sceneState.launched ? 0.42 : 0.25;
+            sc.fillStyle = b.c;
+            sc.fillRect(b.x - 1, b.y - 1, 4, 4);
+            sc.globalAlpha = 1;
+            sc.fillStyle = b.c;
+            sc.fillRect(b.x, b.y, 2, 2);
+            if (pulse > 0.85) {
+              sc.fillStyle = '#FAF1E2';
+              sc.fillRect(b.x, b.y, 1, 1);
+            }
+          } else {
+            sc.globalAlpha = 0.45;
+            sc.fillStyle = b.c;
+            sc.fillRect(b.x, b.y, 2, 2);
+            sc.globalAlpha = 1;
+          }
+        }
+
+        // 11. Star topper (brighter with pulsing rays after launch!)
+        const starY = 29;
+        const starPulse = 0.5 + 0.5 * Math.sin(timeSec * (sceneState.launched ? 6.5 : 2.6));
+        const haloSize = sceneState.launched ? (starPulse > 0.5 ? 11 : 9) : 7;
+        sc.globalAlpha = sceneState.launched ? (0.32 + starPulse * 0.2) : 0.18;
+        sc.fillStyle = '#F3C452';
+        sc.fillRect(cx - Math.floor(haloSize / 2), starY - Math.floor(haloSize / 2), haloSize, haloSize);
+        sc.globalAlpha = 1;
+
+        if (sceneState.launched) {
+          // Cross rays
+          sc.globalAlpha = 0.65 + starPulse * 0.3;
+          sc.fillStyle = '#FFE48C';
+          const ray = starPulse > 0.5 ? 7 : 5;
+          sc.fillRect(cx - ray, starY, ray * 2 + 1, 1);
+          sc.fillRect(cx, starY - ray, 1, ray * 2 + 1);
+          sc.globalAlpha = 1;
+        }
+
+        // Star body
+        sc.fillStyle = '#F3C452';
+        sc.fillRect(cx, starY - 2, 1, 5);
+        sc.fillRect(cx - 2, starY, 5, 1);
+        sc.fillRect(cx - 1, starY - 1, 3, 3);
+        sc.fillStyle = '#FAF1E2';
+        sc.fillRect(cx, starY - 1, 1, 2);
+        sc.fillRect(cx - 1, starY, 3, 1);
+
+        // 12. Foreground gentle pixel snow inside scene
+        for (let i = 0; i < sceneState.snow.length; i++) {
+          const sf = sceneState.snow[i];
+          sf.y += sf.vy * dt;
+          if (sf.y > LH + 2) {
+            sf.y = -2;
+            sf.x = Math.random() * LW;
+          }
+          const sx = Math.round(sf.x + Math.sin(timeSec * 1.1 + sf.phase) * 2.2);
+          const sy = Math.round(sf.y);
+          sc.globalAlpha = sf.size === 2 ? 0.72 : 0.5;
+          sc.fillStyle = '#FAF1E2';
+          sc.fillRect(sx, sy, sf.size, sf.size);
+        }
+        sc.globalAlpha = 1;
+
+        // Blit crisp pixel buffer to display canvas
+        sceneDisplayCtx.imageSmoothingEnabled = false;
+        sceneDisplayCtx.clearRect(0, 0, sceneCanvas.width, sceneCanvas.height);
+        sceneDisplayCtx.drawImage(sceneBuffer, 0, 0, sceneCanvas.width, sceneCanvas.height);
+      }
+
+      /* ---------------------------------------------------------
+         Main 60 FPS Animation Loop
+      --------------------------------------------------------- */
+      let lastFrameTime = performance.now();
+      function animate(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+        const timeSec = now * 0.001;
+
+        updateAndDrawBg(dt, timeSec);
+        drawPixelScene(dt, timeSec);
+        updateAndDrawFx(dt);
+
+        window.requestAnimationFrame(animate);
+      }
+
+      /* ---------------------------------------------------------
+         Modals (Greeting & Wish)
+      --------------------------------------------------------- */
+      let activeModal = null;
+      let launched = false;
+      let launching = false;
+      let greetingTimerId = null;
+
+      function openModal(modalEl) {
+        if (activeModal && activeModal !== modalEl) {
+          activeModal.classList.remove('is-open');
+          activeModal.setAttribute('aria-hidden', 'true');
+        }
+        activeModal = modalEl;
+        modalBackdrop.classList.add('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'false');
+        modalEl.classList.add('is-open');
+        modalEl.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeModals() {
+        if (!activeModal) return;
+        const closedGreeting = activeModal === modalGreeting;
+        activeModal.classList.remove('is-open');
+        activeModal.setAttribute('aria-hidden', 'true');
+        activeModal = null;
+        modalBackdrop.classList.remove('is-open');
+        modalBackdrop.setAttribute('aria-hidden', 'true');
+
+        if (closedGreeting && launched) {
+          btnLaunch.textContent = '[ 🎆 ЗАПУСТИТИ ЩЕ САЛЮТ ]';
+          btnLaunch.disabled = false;
+        }
+      }
+
+      modalBackdrop.addEventListener('click', closeModals);
+      btnModalGreetingClose.addEventListener('click', function () {
+        SoundEngine.playClick();
+        closeModals();
+      });
+      btnModalWishClose.addEventListener('click', function () {
+        SoundEngine.playClick();
+        closeModals();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && activeModal) {
+          closeModals();
+        }
+      });
+
+      /* ---------------------------------------------------------
+         Wishes Deck (8 wishes, no repeats until full cycle)
+      --------------------------------------------------------- */
+      const WISHES = [
+        'У 2027-му здійсниться одна з цілей, яку ти давно відкладав(ла) — і це виявиться простіше, ніж здавалося.',
+        'Рік несподівано класних зустрічей, спонтанних поїздок і вечорів, після яких не хочеться розходитися.',
+        'Офіційний імунітет від зайвої метушні: усе важливе встигатиметься вчасно й без нервів.',
+        'Фінансовий апгрейд року: більше приємних приводів витрачати на себе й менше приводів хвилюватися про рахунки.',
+        'Цієї зими на тебе чекає дуже тепла й несподівана новина, яка задасть тон усьому року.',
+        'Режим «свої люди поруч»: у 2027-му навколо буде ще більше підтримки, гумору та справжнього затишку.',
+        'Головний секрет 2027-го: більше відпочивати без почуття провини й ловити кайф від простих моментів.',
+        'Нехай у цьому році випадковості будуть лише щасливими, а всі складні задачі вирішуються з першого разу.'
+      ];
+
+      let wishDeck = [];
+      let lastWishIndex = -1;
+      let wishSwitchTimer = null;
+
+      function shuffleDeck() {
+        wishDeck = WISHES.map((_, idx) => idx);
+        for (let i = wishDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = wishDeck[i];
+          wishDeck[i] = wishDeck[j];
+          wishDeck[j] = tmp;
+        }
+        // Prevent immediate repeat across cycle boundary
+        if (wishDeck.length > 1 && wishDeck[0] === lastWishIndex) {
+          const swapIdx = 1 + Math.floor(Math.random() * (wishDeck.length - 1));
+          const tmp = wishDeck[0];
+          wishDeck[0] = wishDeck[swapIdx];
+          wishDeck[swapIdx] = tmp;
+        }
+      }
+
+      function drawNextWish(animateTransition) {
+        if (wishDeck.length === 0) {
+          shuffleDeck();
+        }
+        const idx = wishDeck.shift();
+        lastWishIndex = idx;
+        const shownNum = WISHES.length - wishDeck.length;
+
+        const applyWish = function () {
+          wishCounter.textContent = `#${shownNum} / ${WISHES.length}`;
+          wishText.textContent = WISHES[idx];
+          wishText.classList.remove('is-switching');
+        };
+
+        if (wishSwitchTimer) window.clearTimeout(wishSwitchTimer);
+        if (animateTransition) {
+          wishText.classList.add('is-switching');
+          wishSwitchTimer = window.setTimeout(applyWish, 170);
+        } else {
+          applyWish();
+        }
+      }
+
+      btnWish.addEventListener('click', function () {
+        SoundEngine.ensureContext();
+        SoundEngine.playWish();
+        drawNextWish(false);
+        openModal(modalWish);
+      });
+
+      btnWishNext.addEventListener('click', function () {
+        SoundEngine.playWish();
+        drawNextWish(true);
+      });
+
+      /* ---------------------------------------------------------
+         Launch Sequence & Interactive Fireworks
+      --------------------------------------------------------- */
+      function triggerFlash() {
+        flashOverlay.classList.add('is-flashing');
+        window.setTimeout(function () {
+          flashOverlay.classList.remove('is-flashing');
+        }, 170);
+      }
+
+      function triggerLaunch() {
+        SoundEngine.ensureContext();
+
+        // Subsequent presses after activation launch extra firework salvos
+        if (launched) {
+          launchSalvo(4, true);
+          return;
+        }
+        if (launching) return;
+        launching = true;
+
+        renderAllLogsInstant();
+
+        btnLaunch.textContent = 'ЗАПУСКАЄМО...';
+        btnLaunch.disabled = true;
+
+        setProgress(100, false);
+        progressSection.classList.add('is-complete');
+
+        statusPill.classList.add('is-active');
+        statusText.textContent = '2027 АКТИВОВАНО ✨';
+
+        SoundEngine.playLaunchFanfare();
+        triggerFlash();
+
+        window.setTimeout(function () {
+          launched = true;
+          launching = false;
+
+          sceneState.launched = true;
+          sceneState.launchTime = performance.now() * 0.001;
+          sceneState.nextMiniBurst = sceneState.launchTime + 0.12;
+          spawnMiniFirework(34, 24);
+          spawnMiniFirework(126, 28);
+
+          sceneHint.classList.add('is-visible');
+
+          // Initial grand salvo
+          launchSalvo(6, true);
+          startAmbientSalvos();
+
+          btnLaunch.textContent = '[ 🎆 ЗАПУСТИТИ ЩЕ САЛЮТ ]';
+          btnLaunch.disabled = false;
+
+          // Open greeting card modal after ~1.2s so user enjoys the first salvos
+          greetingTimerId = window.setTimeout(function () {
+            openModal(modalGreeting);
+          }, 1200);
+        }, 320);
+      }
+
+      btnLaunch.addEventListener('click', triggerLaunch);
+
+      btnModalFirework.addEventListener('click', function () {
+        SoundEngine.ensureContext();
+        launchSalvo(5, true);
+      });
+
+      // Click / tap anywhere on screen after launch to fire a firework at that point
+      document.addEventListener('pointerdown', function (e) {
+        if (!launched) return;
+        if (e.target.closest('button') || e.target.closest('.modal-dialog')) return;
+        SoundEngine.ensureContext();
+        spawnFireworkBurst(e.clientX, e.clientY, {
+          confetti: true,
+          confettiCount: 10,
+          sound: true
+        });
+      });
+
+      /* ---------------------------------------------------------
+         Boot
+      --------------------------------------------------------- */
+      window.addEventListener('resize', resizeCanvases, { passive: true });
+      window.addEventListener('orientationchange', resizeCanvases, { passive: true });
+
+      updateSoundButton();
+      resizeCanvases();
+      setProgress(0, false);
+      startLogSequence();
+      window.requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
